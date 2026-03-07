@@ -1,0 +1,289 @@
+// PulseShift Database Schema
+// PostgreSQL via Prisma ORM
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Authentication & Users ───────────────────────────────────────
+
+enum Role {
+  ADMIN
+  MANAGER
+  EMPLOYEE
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  role          Role      @default(EMPLOYEE)
+  teamId        String?
+  team          Team?     @relation("TeamMembers", fields: [teamId], references: [id])
+  managedTeams  Team[]    @relation("TeamManager")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts Account[]
+  sessions Session[]
+
+  checkIns          CheckIn[]
+  checkInComments   CheckInComment[]
+  objectives        Objective[]
+  keyResults        KeyResult[]
+  oneOnOneAsManager OneOnOne[]       @relation("ManagerOneOnOne")
+  oneOnOneAsReport  OneOnOne[]       @relation("ReportOneOnOne")
+  agendaItems       AgendaItem[]
+  shoutoutsGiven    Shoutout[]       @relation("ShoutoutGiver")
+  shoutoutsReceived Shoutout[]       @relation("ShoutoutReceiver")
+  shoutoutReactions ShoutoutReaction[]
+
+  @@map("users")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+// ─── Teams ────────────────────────────────────────────────────────
+
+model Team {
+  id          String      @id @default(cuid())
+  name        String
+  description String?
+  managerId   String
+  manager     User        @relation("TeamManager", fields: [managerId], references: [id])
+  members     User[]      @relation("TeamMembers")
+  objectives  Objective[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@map("teams")
+}
+
+// ─── Weekly Check-ins ─────────────────────────────────────────────
+
+model CheckInTemplate {
+  id        String            @id @default(cuid())
+  name      String
+  isDefault Boolean           @default(false)
+  questions CheckInQuestion[]
+  checkIns  CheckIn[]
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  @@map("check_in_templates")
+}
+
+model CheckInQuestion {
+  id         String          @id @default(cuid())
+  templateId String
+  template   CheckInTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  text       String
+  orderIndex Int
+  isRequired Boolean         @default(true)
+  answers    CheckInAnswer[]
+
+  @@map("check_in_questions")
+}
+
+model CheckIn {
+  id          String          @id @default(cuid())
+  userId      String
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  templateId  String
+  template    CheckInTemplate @relation(fields: [templateId], references: [id])
+  weekStart   DateTime
+  status      CheckInStatus   @default(DRAFT)
+  submittedAt DateTime?
+  answers     CheckInAnswer[]
+  comments    CheckInComment[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@unique([userId, weekStart])
+  @@map("check_ins")
+}
+
+enum CheckInStatus {
+  DRAFT
+  SUBMITTED
+  REVIEWED
+}
+
+model CheckInAnswer {
+  id         String          @id @default(cuid())
+  checkInId  String
+  checkIn    CheckIn         @relation(fields: [checkInId], references: [id], onDelete: Cascade)
+  questionId String
+  question   CheckInQuestion @relation(fields: [questionId], references: [id])
+  answer     String
+
+  @@unique([checkInId, questionId])
+  @@map("check_in_answers")
+}
+
+model CheckInComment {
+  id        String   @id @default(cuid())
+  checkInId String
+  checkIn   CheckIn  @relation(fields: [checkInId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  content   String
+  createdAt DateTime @default(now())
+
+  @@map("check_in_comments")
+}
+
+// ─── OKRs ─────────────────────────────────────────────────────────
+
+enum ObjectiveScope {
+  COMPANY
+  TEAM
+  INDIVIDUAL
+}
+
+model Objective {
+  id          String         @id @default(cuid())
+  title       String
+  description String?
+  scope       ObjectiveScope
+  ownerId     String
+  owner       User           @relation(fields: [ownerId], references: [id])
+  teamId      String?
+  team        Team?          @relation(fields: [teamId], references: [id])
+  quarter     String
+  keyResults  KeyResult[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@map("objectives")
+}
+
+model KeyResult {
+  id           String    @id @default(cuid())
+  objectiveId  String
+  objective    Objective @relation(fields: [objectiveId], references: [id], onDelete: Cascade)
+  title        String
+  targetValue  Float     @default(100)
+  currentValue Float     @default(0)
+  unit         String    @default("%")
+  ownerId      String
+  owner        User      @relation(fields: [ownerId], references: [id])
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@map("key_results")
+}
+
+// ─── 1-on-1 Workspace ────────────────────────────────────────────
+
+model OneOnOne {
+  id          String       @id @default(cuid())
+  managerId   String
+  manager     User         @relation("ManagerOneOnOne", fields: [managerId], references: [id])
+  reportId    String
+  report      User         @relation("ReportOneOnOne", fields: [reportId], references: [id])
+  agendaItems AgendaItem[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@unique([managerId, reportId])
+  @@map("one_on_ones")
+}
+
+model AgendaItem {
+  id         String   @id @default(cuid())
+  oneOnOneId String
+  oneOnOne   OneOnOne @relation(fields: [oneOnOneId], references: [id], onDelete: Cascade)
+  authorId   String
+  author     User     @relation(fields: [authorId], references: [id])
+  content    String
+  isComplete Boolean  @default(false)
+  orderIndex Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("agenda_items")
+}
+
+// ─── Peer Recognition (Shoutouts) ────────────────────────────────
+
+model CoreValue {
+  id        String     @id @default(cuid())
+  name      String     @unique
+  emoji     String
+  color     String
+  shoutouts Shoutout[]
+
+  @@map("core_values")
+}
+
+model Shoutout {
+  id          String             @id @default(cuid())
+  giverId     String
+  giver       User               @relation("ShoutoutGiver", fields: [giverId], references: [id])
+  receiverId  String
+  receiver    User               @relation("ShoutoutReceiver", fields: [receiverId], references: [id])
+  message     String
+  coreValueId String
+  coreValue   CoreValue          @relation(fields: [coreValueId], references: [id])
+  reactions   ShoutoutReaction[]
+  createdAt   DateTime           @default(now())
+
+  @@map("shoutouts")
+}
+
+model ShoutoutReaction {
+  id         String   @id @default(cuid())
+  shoutoutId String
+  shoutout   Shoutout @relation(fields: [shoutoutId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  emoji      String
+
+  @@unique([shoutoutId, userId])
+  @@map("shoutout_reactions")
+}
