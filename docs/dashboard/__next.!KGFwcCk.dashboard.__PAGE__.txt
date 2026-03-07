@@ -1,0 +1,11 @@
+1:"$Sreact.fragment"
+2:I[98298,["/Spotlight/_next/static/chunks/d0b777913422fa36.js","/Spotlight/_next/static/chunks/8cbf35a3537a1bf1.js","/Spotlight/_next/static/chunks/6b97f481550cc57f.js"],"TopBar"]
+3:I[34191,["/Spotlight/_next/static/chunks/d0b777913422fa36.js","/Spotlight/_next/static/chunks/8cbf35a3537a1bf1.js","/Spotlight/_next/static/chunks/6b97f481550cc57f.js"],"QuickStats"]
+4:I[97337,["/Spotlight/_next/static/chunks/d0b777913422fa36.js","/Spotlight/_next/static/chunks/8cbf35a3537a1bf1.js","/Spotlight/_next/static/chunks/6b97f481550cc57f.js"],"CheckInPrompt"]
+5:I[25315,["/Spotlight/_next/static/chunks/d0b777913422fa36.js","/Spotlight/_next/static/chunks/8cbf35a3537a1bf1.js","/Spotlight/_next/static/chunks/6b97f481550cc57f.js"],"UpcomingOneOnOne"]
+6:I[15668,["/Spotlight/_next/static/chunks/d0b777913422fa36.js","/Spotlight/_next/static/chunks/8cbf35a3537a1bf1.js","/Spotlight/_next/static/chunks/6b97f481550cc57f.js"],"OkrProgress"]
+7:I[8667,["/Spotlight/_next/static/chunks/d0b777913422fa36.js","/Spotlight/_next/static/chunks/8cbf35a3537a1bf1.js","/Spotlight/_next/static/chunks/6b97f481550cc57f.js"],"ShoutoutFeed"]
+8:I[97367,["/Spotlight/_next/static/chunks/ff1a16fafef87110.js","/Spotlight/_next/static/chunks/d2be314c3ece3fbe.js"],"OutletBoundary"]
+9:"$Sreact.suspense"
+0:{"buildId":"uvgnuk6JmYQdPgV7xGkKX","rsc":["$","$1","c",{"children":[["$","div",null,{"children":[["$","$L2",null,{"title":"Good afternoon, Alex","subtitle":"Here's what's happening this week"}],["$","div",null,{"className":"space-y-6 p-6","children":[["$","$L3",null,{}],["$","div",null,{"className":"grid gap-6 lg:grid-cols-3","children":[["$","div",null,{"className":"space-y-6","children":[["$","$L4",null,{}],["$","$L5",null,{}]]}],["$","div",null,{"children":["$","$L6",null,{}]}],["$","div",null,{"children":["$","$L7",null,{}]}]]}]]}]]}],[["$","script","script-0",{"src":"/Spotlight/_next/static/chunks/6b97f481550cc57f.js","async":true}]],["$","$L8",null,{"children":["$","$9",null,{"name":"Next.MetadataOutlet","children":"$@a"}]}]]}],"loading":null,"isPartial":false}
+a:null
